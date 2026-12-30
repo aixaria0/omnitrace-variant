@@ -1,114 +1,37 @@
-# OmniTrace – Ultimate Ethical OSINT SaaS
+# OmniTrace — Evidence Chronology
 
-[![CI](https://github.com/aixaria0/omnitrace-variant/actions/workflows/ci.yml/badge.svg)](https://github.com/aixaria0/omnitrace-variant/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Next.js](https://img.shields.io/badge/Frontend-Next.js%2014-black?logo=next.js)](frontend/)
-[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi)](backend/)
+A portable, offline workbench for organizing supplied records into a chronology, comparing their contents, and exporting an auditable fingerprint. It runs in a modern browser with no backend, account, external data source, or runtime package dependencies.
 
-> Powerful, AI-enhanced Open Source Intelligence platform. Search names, IPs, domains, phones, usernames — aggregate public data from Shodan, VirusTotal, and more with parallel processing, caching, and intelligent AI summaries.
+## Use it
 
-## Webapp Addresses
+Open `site/index.html` in a modern browser, or use the portable validated artifact built below. Load the inert example, paste a JSON array, or import a local JSON/CSV file. Records stay in the browser session. A rejected file never replaces a previous valid record set. Export the complete set as JSON, including each canonical record's SHA-256 and the dataset SHA-256.
 
-| Service | Local (Docker Compose) | Description |
-|---|---|---|
-| **Frontend** | http://localhost:3000 | Next.js dashboard |
-| **Backend API** | http://localhost:8000 | FastAPI REST + WebSocket |
-| **API Docs** | http://localhost:8000/docs | Interactive Swagger UI |
-| **Grafana** | http://localhost:3001 | Observability dashboards |
+Every record must have exactly these fields:
 
-## Features
+- `id`: unique nonempty identifier
+- `timestamp`: valid UTC ISO 8601 timestamp
+- `source`: a supplied label
+- `description`: supplied text
 
-| Feature | Details |
-|---|---|
-| 🔍 **Universal search** | Auto-detects IP, domain, email, hash, phone, username |
-| ⚡ **Parallel async** | All integrations fire simultaneously via `asyncio.gather` |
-| 🌐 **Shodan** | Open ports, vulns, hostnames, ISP, geolocation |
-| 🦠 **VirusTotal** | Malware/reputation analysis for IPs, domains, hashes |
-| 📡 **DNS** | A, AAAA, MX, NS, TXT, CNAME via Cloudflare DoH |
-| 📋 **WHOIS** | Registrar, creation date, name servers |
-| 🔓 **HIBP** | Email breach history (HaveIBeenPwned) |
-| 🧠 **AI Summary** | LiteLLM — works with OpenAI, Anthropic, Ollama, etc. |
-| ⚡ **Redis cache** | 1-hour TTL, graceful fallback if Redis unavailable |
-| 🚦 **Rate limiting** | 60 req/min per IP via SlowAPI |
-| 🎨 **Next.js UI** | Dark dashboard with Recharts visualizations |
-| 🐳 **Docker** | One-command `docker compose up --build` |
-| 🚀 **Railway** | Ready-to-deploy `railway.toml` |
-| 🔁 **CI/CD** | GitHub Actions — lint, type-check, build |
+The CSV header is `id,timestamp,source,description`. Imports are limited to 512 KiB and 1,000 records; fields are bounded. Canonical chronology is sorted by timestamp then ID. Searches and source filters are local, and export always includes the complete dataset.
 
-## Quick Start
+Hashes establish reproducible content integrity, not the truth, authorship, or completeness of evidence. This application does not perform external reconnaissance, live lookup, scanning, or provider execution.
 
-```bash
-# 1. Clone and copy env
-git clone https://github.com/aixaria0/omnitrace-variant
-cd omnitrace-variant
-cp .env.example .env
-# Edit .env and add your API keys
+## Build and validate
 
-# 2. Start everything
-docker compose up --build
+Node 22 is used in hosted CI; no npm install is needed.
+
+```sh
+npm run lint
+npm test
+npm run build
+npm run verify
 ```
 
-Open **http://localhost:3000** for the dashboard, **http://localhost:8000/docs** for the API.
+The build creates a static `dist/` artifact with a SHA-256 manifest; use an empty output directory for each fresh build. Validation checks active JavaScript syntax and static offline boundaries, record parsing and canonical hashes, malformed inputs, filtering, determinism and tampering. Open the generated `dist/index.html` in a browser supporting Web Crypto, or use an explicitly local loopback static server.
 
-## API Keys
+## Migration and scope
 
-| Service | Env Var | Required? | Free tier |
-|---|---|---|---|
-| Shodan | `SHODAN_API_KEY` | Optional | $49/mo (free demo available) |
-| VirusTotal | `VIRUSTOTAL_API_KEY` | Optional | Yes — 4 req/min |
-| HIBP | `HIBP_API_KEY` | Optional | ~$3.50/mo |
-| LiteLLM | `LITELLM_API_KEY` | Optional | Depends on provider |
+The prior multi-service application is preserved in Git history at commit `7e04bb6b9342857d59c5a895e245f4f48c049391`. The active tree intentionally retires its backend, provider integrations, framework dependencies, deployment templates and legacy Python lint target rather than suppressing checks or claiming the previous product green. This is a product change: live external-provider capabilities are no longer part of the application. The license is unchanged.
 
-All integrations degrade gracefully — missing keys simply skip that source.
-
-## API Usage
-
-```bash
-# Search any query — type is auto-detected
-curl -X POST http://localhost:8000/search \
-  -H "Content-Type: application/json" \
-  -d '{"query": "8.8.8.8"}'
-
-# Force a specific type
-curl -X POST http://localhost:8000/search \
-  -H "Content-Type: application/json" \
-  -d '{"query": "example.com", "force_type": "domain"}'
-
-# Health check
-curl http://localhost:8000/health
-# {"status": "ok"}
-
-# WebSocket (real-time streaming results)
-# Connect to ws://localhost:8000/ws and send:
-# {"query": "8.8.8.8", "query_type": "auto"}
-# Results stream back progressively as each integration completes.
-```
-
-## Project Structure
-
-```
-.
-├── backend/          # FastAPI Python backend
-│   ├── app/
-│   │   ├── integrations/   # Shodan, VirusTotal, DNS, WHOIS, HIBP
-│   │   ├── config.py       # Settings (pydantic-settings)
-│   │   ├── detector.py     # Query type auto-detection
-│   │   ├── cache.py        # Redis async cache
-│   │   ├── ai.py           # LiteLLM AI summary
-│   │   └── router.py       # FastAPI routes
-│   └── main.py
-├── frontend/         # Next.js 14 TypeScript dashboard
-│   ├── app/
-│   └── components/
-├── docker-compose.yml
-├── railway.toml
-└── .github/workflows/ci.yml
-```
-
-## Deploy
-
-See [DEPLOY.md](./DEPLOY.md) for full deployment instructions (Docker, Railway, manual).
-
-## Legal
-
-OmniTrace queries **publicly available data only**. You are responsible for complying with the terms of service of each integrated data source and applicable laws in your jurisdiction. Use responsibly and ethically.
+The new workflow validates and packages a portable artifact; it does not create or claim a public deployment. The earlier Pages configuration failures and dependency advisories belong to the historical application and should not be reported as fixed until this replacement has landed and repository checks independently confirm their disposition.
