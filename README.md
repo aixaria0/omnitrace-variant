@@ -1,6 +1,6 @@
 # OmniTrace – Ultimate Ethical OSINT SaaS
 
-[![CI](https://github.com/aixaria0/OSint/actions/workflows/ci.yml/badge.svg)](https://github.com/aixaria0/OSint/actions/workflows/ci.yml)
+[![CI](https://github.com/aixaria0/omnitrace-variant/actions/workflows/ci.yml/badge.svg)](https://github.com/aixaria0/omnitrace-variant/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Next.js](https://img.shields.io/badge/Frontend-Next.js%2014-black?logo=next.js)](frontend/)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi)](backend/)
@@ -39,8 +39,8 @@
 
 ```bash
 # 1. Clone and copy env
-git clone https://github.com/aixaria0/OSint
-cd OSint
+git clone https://github.com/aixaria0/omnitrace-variant
+cd omnitrace-variant
 cp .env.example .env
 # Edit .env and add your API keys
 
