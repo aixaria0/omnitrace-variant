@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>OmniTrace | Evidence Chronology</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="evidence.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div><p class="eyebrow">OMNITRACE / OFFLINE EDITION</p><h1>Evidence chronology</h1>
+      <p class="lede">Make a timeline from supplied records. Verify their contents, not assumptions about their origin.</p></div>
+    <div class="badge"><span></span> Local workspace</div>
+  </header>
+  <main>
+    <section class="panel import" aria-labelledby="import-title">
+      <div><p class="eyebrow">01 / INGEST</p><h2 id="import-title">Load a record set</h2>
+        <p>JSON or CSV · 512 KiB · up to 1,000 records. Each record needs an ID, UTC timestamp, source label and description.</p></div>
+      <div class="actions">
+        <label class="button">Choose local file<input id="file" type="file" accept=".json,.csv,application/json,text/csv"></label>
+        <button id="demo" type="button">Load sample</button>
+        <button id="clear" type="button">Clear</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite">No records loaded.</p>
+      <details><summary>Paste records instead</summary><label for="format">Format</label>
+        <select id="format"><option value="json">JSON</option><option value="csv">CSV</option></select>
+        <label for="payload">Records</label><textarea id="payload" rows="6" spellcheck="false" placeholder="Paste a JSON array or CSV with id,timestamp,source,description"></textarea>
+        <button id="paste" type="button">Validate and load</button>
+      </details>
+    </section>
+    <section class="panel summary" aria-labelledby="integrity-title">
+      <div><p class="eyebrow">02 / INTEGRITY</p><h2 id="integrity-title">Record set fingerprint</h2>
+        <p><strong id="count">0</strong> records <span class="divider">/</span> <span id="sources">0</span> source labels</p>
+        <code id="digest">Awaiting record set</code></div>
+      <button id="export" type="button" disabled>Export audit JSON</button>
+    </section>
+    <section class="panel" aria-labelledby="timeline-title">
+      <p class="eyebrow">03 / EXPLORE</p><h2 id="timeline-title">Chronology</h2>
+      <div class="filters"><label>Search records<input id="search" type="search" placeholder="Find text or ID"></label>
+        <label>Source label<select id="source"><option value="">All source labels</option></select></label></div>
+      <p id="visible" class="status">0 visible records</p><div id="timeline" class="timeline"></div>
+    </section>
+    <footer>Records remain in this browser session. OmniTrace does not acquire external data, perform lookups, or establish that statements are true. A changed record changes its fingerprint.</footer>
+  </main>
+</body>
+</html>
